@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <iterator>
 #include <imgui.h>
 #include <spdlog/spdlog.h>
 #include "overlay.hpp"
@@ -18,6 +19,7 @@
 #include "road2_active.hpp"
 #include "road2_policy.hpp"
 #include "signal_state.hpp"
+#include "simhub_r1_recorder.hpp"
 #include "sound_request_trace.hpp"
 #include "surface_renderer.hpp"
 #include "telemetry_probe.hpp"
@@ -622,6 +624,32 @@ class DebugWindow : public OverlayWindow
 		if (ImGui::Button("Start##surface_frequency")) GuidedUat::request_surface_sweep(GuidedUat::SurfaceProtocol::Frequency);
 	}
 
+	static void draw_simhub_r1_recorder()
+	{
+		static int scenarioIndex = 0;
+		static char marker[64]{};
+		static constexpr const char* Scenarios[] = { "S01", "S02", "S03", "S04", "S05", "S06", "S07", "S08", "S09", "S10", "S11", "S12" };
+		ImGui::SeparatorText("SIMHUB-R1 RESEARCH");
+		ImGui::Combo("Scenario##simhub_r1", &scenarioIndex, Scenarios, int(std::size(Scenarios)));
+		if (SimHubR1::active()) SimHubR1::set_scenario(Scenarios[scenarioIndex]);
+		if (!SimHubR1::active())
+		{
+			if (ImGui::Button("Start native-signal capture")) SimHubR1::start(Scenarios[scenarioIndex]);
+		}
+		else
+		{
+			if (ImGui::Button("Stop native-signal capture")) SimHubR1::stop();
+			ImGui::TextWrapped("%s", SimHubR1::current_file().c_str());
+		}
+		ImGui::InputText("Marker##simhub_r1", marker, sizeof(marker));
+		ImGui::SameLine();
+		if (ImGui::Button("Mark##simhub_r1") && marker[0])
+		{
+			SimHubR1::mark(marker);
+			marker[0] = '\0';
+		}
+	}
+
 	// A hook with no description is one that never logs either, so there is
 	// nothing useful to show for it.
 	static void draw_hook_status()
@@ -677,6 +705,7 @@ public:
 
 		ImGui::SeparatorText("HYP36rforce FFB");
 		draw_telemetry_controls();
+		draw_simhub_r1_recorder();
 
 		if (Settings::TelemetryEnabled && ImGui::CollapsingHeader("FFB Telemetry", ImGuiTreeNodeFlags_DefaultOpen))
 			draw_ffb_telemetry();

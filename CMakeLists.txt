@@ -573,3 +573,7 @@ target_include_directories(hd_interface_package_test PRIVATE
 	"external/miniz/"
 )
 add_test(NAME hd_interface_package COMMAND hd_interface_package_test)
+add_executable(simhub_r1_schema_test "tests/simhub_r1_schema_test.cpp" "src/car_identity.cpp")
+target_compile_features(simhub_r1_schema_test PRIVATE cxx_std_20)
+target_include_directories(simhub_r1_schema_test PRIVATE "src/")
+add_test(NAME simhub_r1_schema COMMAND simhub_r1_schema_test)

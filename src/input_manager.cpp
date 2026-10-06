@@ -1,6 +1,7 @@
 #include "input_manager.hpp"
 #include "wheel_force_feedback.hpp"
 #include "product_identity.hpp"
+#include "simhub_r1_recorder.hpp"
 
 namespace Settings
 {
@@ -88,6 +89,7 @@ void InputManager_Update()
 	WheelForceFeedback::update();
 	if (Settings::UseNewInput)
 		InputManager::instance.update();
+	SimHubR1::tick();
 }
 
 // Only meaningful with the new input system; callers fall back to their own
@@ -122,6 +124,7 @@ void InputManager_SetVibration(WORD left, WORD right)
 
 void InputManager_Shutdown()
 {
+	SimHubR1::stop();
 	InputManager::instance.shutdown();
 }
 
