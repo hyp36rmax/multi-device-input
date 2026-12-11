@@ -1,5 +1,9 @@
 # Research preservation index
 
+The [model development telemetry index](model-development/README.md) maps
+controlled captures to the force models and decisions they informed. The
+September 22 inventory below remains a record of the original audit.
+
 The R4.2F-T6 native sound-request ownership probe adds the deterministic
 [`sound_request_trace_analyze.py`](sound_request_trace_analyze.py) analyzer.
 Accepted controlled traversals produced the gate-C conclusion recorded in the
